@@ -1,3 +1,4 @@
+// Cloudflare Workers serves the static site from public/ without a build step.
 {
   "name": "fitbystijn",
   "compatibility_date": "2026-11-27",
