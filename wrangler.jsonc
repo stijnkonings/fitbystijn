@@ -3,6 +3,12 @@
   "name": "fitbystijn",
   "compatibility_date": "2026-11-27",
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "fitbystijn.be",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./public"
   }
