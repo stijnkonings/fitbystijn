@@ -1,4 +1,3 @@
-// Cloudflare Workers serves the static site from public/ without a build step.
 {
   "name": "fitbystijn",
   "compatibility_date": "2026-11-27",
@@ -14,6 +13,23 @@
     }
   ],
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "main": "worker.js",
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "CONTACT_LIMIT",
+      "namespace_id": "327519",
+      "simple": {
+        "limit": 4,
+        "period": 60
+      }
+    }
+  ]
 }

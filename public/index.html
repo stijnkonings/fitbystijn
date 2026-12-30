@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Kracht- en conditietraining voor ondernemers. Personal training op maat en groepstraining buiten in Gent en Munte.">
+  <meta name="description" content="Kracht- en conditietraining voor ondernemers. Personal training op maat en groepstraining buiten in Gent en Merelbeke.">
   <meta name="theme-color" content="#121713">
   <title>FIT by stijn | Kracht- en conditietraining voor ondernemers</title>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
@@ -115,6 +115,7 @@ form .button:disabled { opacity: .5; cursor: default; }
 .form-note, .optional { color: #c6d2c2; font-size: .87rem; font-weight: 500; }
 .optional { margin-left: .35rem; }
 .feedback { color: var(--lime); font-weight: 700; }
+.feedback:empty { margin-top: -1rem; }
 footer { border-top: 1px solid #ffffff22; }
 .foot-inner p { color: #d0d9ce; }
 .about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); align-items: center; }
@@ -181,7 +182,7 @@ footer { border-top: 1px solid #ffffff22; }
         </div>
       </div>
       <div class="hero-foot">
-        <div class="wrap strip"><span><b>1-op-1</b> Personal training</span><span><b>Buiten</b> Groepstraining</span><span><b>Regio Gent</b> Blaarmeersen &amp; Munte</span></div>
+        <div class="wrap strip"><span><b>1-op-1</b> Personal training</span><span><b>Buiten</b> Groepstraining</span><span><b>Regio Gent</b> Blaarmeersen &amp; Merelbeke</span></div>
       </div>
     </section>
 
@@ -232,7 +233,7 @@ footer { border-top: 1px solid #ffffff22; }
       <div class="section-head"><div><p class="eyebrow">Locaties</p><h2 id="locaties-title">Train buiten.</h2></div></div>
       <div class="places">
         <article><h3>Blaarmeersen</h3><p>Groepstraining in Gent. Samen werken we buiten aan kracht en conditie.</p></article>
-        <article><h3>Munte</h3><p>Bij goed weer is 1-op-1-training buiten in Munte mogelijk, op afspraak.</p></article>
+        <article><h3>Merelbeke</h3><p>Bij goed weer is 1-op-1-training buiten in Merelbeke mogelijk, op afspraak.</p></article>
       </div>
     </section>
 
@@ -261,10 +262,10 @@ footer { border-top: 1px solid #ffffff22; }
     <section id="contact" class="contact section" aria-labelledby="contact-title">
       <div class="wrap approach-grid">
         <div><p class="eyebrow"><span class="dot"></span>Kennismaken</p><h2 id="contact-title">Wat wil je<br>opbouwen?</h2><p>Vertel kort wat je zoekt. Tijdens de kennismaking bespreken we je doel, de trainingsmogelijkheden en een haalbaar eerste trainingsmoment.</p></div>
-        <form id="kennismaking" aria-describedby="preview-note" action="#contact">
+        <form id="kennismaking" action="/api/contact" method="post" aria-describedby="contact-note">
           <div class="field-row">
-            <label>Naam <input name="naam" autocomplete="name" required></label>
-            <label>E-mailadres <input name="email" autocomplete="email" type="email" required></label>
+            <label>Naam <input name="naam" autocomplete="name" maxlength="120" required></label>
+            <label>E-mailadres <input name="email" autocomplete="email" type="email" maxlength="254" required></label>
           </div>
           <label>Waar heb je interesse in?
             <select name="interesse">
@@ -277,12 +278,12 @@ footer { border-top: 1px solid #ffffff22; }
             </select>
           </label>
           <label>Wat wil je bereiken? <span class="optional">Optioneel</span>
-            <textarea name="doel" rows="3" placeholder="Bijvoorbeeld opnieuw een sportroutine opbouwen"></textarea>
+            <textarea name="doel" rows="3" maxlength="2000" placeholder="Bijvoorbeeld opnieuw een sportroutine opbouwen"></textarea>
           </label>
-          <button class="button" type="submit" disabled>Test aanvraag</button>
-          <p id="preview-note" class="form-note">Demoformulier. Er worden geen gegevens opgeslagen of verstuurd.</p>
-          <noscript><p class="form-note">Schakel JavaScript in om het formulier te testen.</p></noscript>
-          <p id="form-feedback" class="feedback" role="status" hidden></p>
+          <div hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button class="button" type="submit">Verstuur je aanvraag</button>
+          <p id="contact-note" class="form-note">Je kunt ook rechtstreeks mailen naar <a href="mailto:fitbystijn@arion.be">fitbystijn@arion.be</a>.</p>
+          <p id="form-feedback" class="feedback" role="status"></p>
         </form>
       </div>
     </section>
@@ -307,12 +308,27 @@ footer { border-top: 1px solid #ffffff22; }
 <script>
 const form = document.querySelector('#kennismaking');
 const feedback = document.querySelector('#form-feedback');
-form.addEventListener('submit', (event) => {
+const submit = form.querySelector('button[type="submit"]');
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  feedback.hidden = false;
-  feedback.textContent = 'De test is gelukt. Je gegevens zijn niet verstuurd.';
+  if (submit.disabled) return;
+  submit.disabled = true;
+  feedback.textContent = 'Bezig met versturen…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams(new FormData(form)),
+    });
+    const result = await response.json();
+    feedback.textContent = result.message;
+    if (response.ok) form.reset();
+  } catch {
+    feedback.textContent = 'Versturen lukt momenteel niet. Probeer opnieuw of gebruik het e-mailadres hierboven.';
+  } finally {
+    submit.disabled = false;
+  }
 });
-form.querySelector('button[type="submit"]').disabled = false;
 </script>
 </body>
 </html>
